@@ -1,0 +1,42 @@
+<Project ToolsVersion="Current" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <ProjectGuid>{03CA8806-6DAC-400A-8CAC-4E741728C8D1}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AssemblyName>RevitLinkWorksets</AssemblyName>
+    <RootNamespace>RevitLinkWorksets</RootNamespace>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>7.3</LangVersion>
+    <RevitVersion Condition="'$(RevitVersion)' == ''">2024</RevitVersion>
+    <OutputPath>dist\$(RevitVersion)\</OutputPath>
+    <IntermediateOutputPath>obj\$(RevitVersion)\$(Configuration)\</IntermediateOutputPath>
+    <RevitApiDir Condition="'$(RevitApiDir)' == '' and Exists('$(ProgramW6432)\Autodesk\Revit $(RevitVersion)\RevitAPI.dll')">$(ProgramW6432)\Autodesk\Revit $(RevitVersion)</RevitApiDir>
+    <RevitApiDir Condition="'$(RevitApiDir)' == ''">D:\Programs\Revit $(RevitVersion)</RevitApiDir>
+    <RevitApiMajor Condition="'$(RevitVersion)' == '2022'">22</RevitApiMajor>
+    <RevitApiMajor Condition="'$(RevitVersion)' == '2024'">24</RevitApiMajor>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System;System.Core;System.Xaml;WindowsBase;PresentationCore;PresentationFramework" />
+    <Reference Include="RevitAPI"><HintPath>$(RevitApiDir)\RevitAPI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="RevitAPIUI"><HintPath>$(RevitApiDir)\RevitAPIUI.dll</HintPath><Private>false</Private></Reference>
+    <Compile Include="src\*.cs" />
+    <Page Include="src\AssignmentWindow.xaml"><Generator>MSBuild:Compile</Generator></Page>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Target Name="CheckRevitApi" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="'$(RevitApiMajor)' == ''" Text="Set RevitVersion to 2022 or 2024." />
+    <Error Condition="!Exists('$(RevitApiDir)\RevitAPI.dll') Or !Exists('$(RevitApiDir)\RevitAPIUI.dll')"
+           Text="Revit API assemblies are missing. Set RevitApiDir to the Revit $(RevitVersion) installation." />
+    <GetAssemblyIdentity AssemblyFiles="$(RevitApiDir)\RevitAPI.dll;$(RevitApiDir)\RevitAPIUI.dll">
+      <Output TaskParameter="Assemblies" ItemName="RevitApiAssembly" />
+    </GetAssemblyIdentity>
+    <Error Condition="!$([System.String]::Copy('%(RevitApiAssembly.Version)').StartsWith('$(RevitApiMajor).'))"
+           Text="%(RevitApiAssembly.Identity) is not from Revit $(RevitVersion)." />
+  </Target>
+  <Target Name="WriteManifest" AfterTargets="Build">
+    <Copy SourceFiles="RevitLinkWorksets.addin" DestinationFolder="$(TargetDir)" />
+    <XmlPoke XmlInputPath="$(TargetDir)RevitLinkWorksets.addin" Query="/RevitAddIns/AddIn/Assembly" Value="$(TargetPath)" />
+  </Target>
+</Project>

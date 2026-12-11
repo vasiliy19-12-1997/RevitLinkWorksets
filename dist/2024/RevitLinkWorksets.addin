@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Command">
+    <Assembly>D:\Vasilii\Job\Development\RevitPlugins\RevitLinkWorksets\dist\2024\RevitLinkWorksets.dll</Assembly>
+    <AddInId>08E7177B-2956-462C-960C-C3A447E617E1</AddInId>
+    <FullClassName>RevitLinkWorksets.AssignLinkWorksetsCommand</FullClassName>
+    <Text>Распределить связи по рабочим наборам</Text>
+    <Description>Показывает и применяет назначения рабочих наборов для типов и экземпляров связей Revit.</Description>
+    <VendorId>BIMT</VendorId>
+  </AddIn>
+</RevitAddIns>
